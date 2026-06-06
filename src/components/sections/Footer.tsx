@@ -10,6 +10,8 @@ import {
   Facebook,
   Instagram,
 } from 'lucide-react';
+import { useRouter } from '@/lib/router';
+import { services } from '@/lib/services-data';
 
 const quickLinks = [
   { label: 'Services', href: '#services' },
@@ -19,16 +21,9 @@ const quickLinks = [
   { label: 'Contact', href: '#contact' },
 ];
 
-const serviceLinks = [
-  'Drywall Installation',
-  'Interior Construction',
-  'Drywall Repair',
-  'Texturing Services',
-  'Painting Services',
-];
-
 export function Footer() {
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const { currentPage, navigate } = useRouter();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -42,11 +37,21 @@ export function Footer() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleLinkClick = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+  const handleSectionClick = (href: string) => {
+    if (currentPage !== 'home') {
+      navigate('home');
+      setTimeout(() => {
+        const element = document.querySelector(href);
+        if (element) element.scrollIntoView({ behavior: 'smooth' });
+      }, 400);
+    } else {
+      const element = document.querySelector(href);
+      if (element) element.scrollIntoView({ behavior: 'smooth' });
     }
+  };
+
+  const handleServiceClick = (slug: string) => {
+    navigate('service', slug);
   };
 
   return (
@@ -59,44 +64,26 @@ export function Footer() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 mb-12 sm:mb-16">
             {/* Company Info */}
             <div className="sm:col-span-2 lg:col-span-1">
-              <div className="flex items-center gap-2 mb-4">
+              <button onClick={() => navigate('home')} className="flex items-center gap-2 mb-4">
                 <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center">
                   <span className="text-white font-serif font-bold text-xl">A</span>
                 </div>
                 <div>
-                  <span className="text-white font-serif font-bold text-lg leading-none">
-                    Adams Interiors
-                  </span>
-                  <span className="block text-amber-400 text-xs tracking-wider uppercase">
-                    Inc.
-                  </span>
+                  <span className="text-white font-serif font-bold text-lg leading-none">Adams Interiors</span>
+                  <span className="block text-amber-400 text-xs tracking-wider uppercase">Inc.</span>
                 </div>
-              </div>
+              </button>
               <p className="text-white/50 text-sm leading-relaxed mb-6 max-w-xs">
-                Anaheim&apos;s premier drywall contractor with 25+ years of
-                experience in residential and commercial interior construction.
+                Anaheim&apos;s premier drywall contractor with 25+ years of experience in residential and commercial interior construction.
               </p>
-              {/* Social Links */}
               <div className="flex items-center gap-3">
-                <a
-                  href="#"
-                  className="w-9 h-9 rounded-lg bg-white/5 hover:bg-amber-500/20 flex items-center justify-center text-white/40 hover:text-amber-400 transition-all duration-200"
-                  aria-label="Facebook"
-                >
+                <a href="#" className="w-9 h-9 rounded-lg bg-white/5 hover:bg-amber-500/20 flex items-center justify-center text-white/40 hover:text-amber-400 transition-all duration-200" aria-label="Facebook">
                   <Facebook className="w-4 h-4" />
                 </a>
-                <a
-                  href="#"
-                  className="w-9 h-9 rounded-lg bg-white/5 hover:bg-amber-500/20 flex items-center justify-center text-white/40 hover:text-amber-400 transition-all duration-200"
-                  aria-label="Instagram"
-                >
+                <a href="#" className="w-9 h-9 rounded-lg bg-white/5 hover:bg-amber-500/20 flex items-center justify-center text-white/40 hover:text-amber-400 transition-all duration-200" aria-label="Instagram">
                   <Instagram className="w-4 h-4" />
                 </a>
-                <a
-                  href="#"
-                  className="w-9 h-9 rounded-lg bg-white/5 hover:bg-amber-500/20 flex items-center justify-center text-white/40 hover:text-amber-400 transition-all duration-200"
-                  aria-label="Yelp"
-                >
+                <a href="#" className="w-9 h-9 rounded-lg bg-white/5 hover:bg-amber-500/20 flex items-center justify-center text-white/40 hover:text-amber-400 transition-all duration-200" aria-label="Yelp">
                   <span className="text-sm font-bold">y</span>
                 </a>
               </div>
@@ -104,14 +91,12 @@ export function Footer() {
 
             {/* Quick Links */}
             <div>
-              <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">
-                Quick Links
-              </h4>
+              <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">Quick Links</h4>
               <ul className="space-y-2.5">
                 {quickLinks.map((link) => (
                   <li key={link.label}>
                     <button
-                      onClick={() => handleLinkClick(link.href)}
+                      onClick={() => handleSectionClick(link.href)}
                       className="text-white/50 hover:text-amber-400 text-sm transition-colors duration-200"
                     >
                       {link.label}
@@ -123,17 +108,15 @@ export function Footer() {
 
             {/* Services */}
             <div>
-              <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">
-                Our Services
-              </h4>
+              <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">Our Services</h4>
               <ul className="space-y-2.5">
-                {serviceLinks.map((service) => (
-                  <li key={service}>
+                {services.map((service) => (
+                  <li key={service.slug}>
                     <button
-                      onClick={() => handleLinkClick('#services')}
-                      className="text-white/50 hover:text-amber-400 text-sm transition-colors duration-200"
+                      onClick={() => handleServiceClick(service.slug)}
+                      className="text-white/50 hover:text-amber-400 text-sm transition-colors duration-200 text-left"
                     >
-                      {service}
+                      {service.shortTitle}
                     </button>
                   </li>
                 ))}
@@ -142,21 +125,13 @@ export function Footer() {
 
             {/* Contact Info */}
             <div>
-              <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">
-                Contact Us
-              </h4>
+              <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">Contact Us</h4>
               <div className="space-y-3">
-                <a
-                  href="tel:7146303037"
-                  className="flex items-center gap-3 text-white/50 hover:text-amber-400 text-sm transition-colors duration-200"
-                >
+                <a href="tel:7146303037" className="flex items-center gap-3 text-white/50 hover:text-amber-400 text-sm transition-colors duration-200">
                   <Phone className="w-4 h-4 flex-shrink-0" />
                   (714) 630-3037
                 </a>
-                <a
-                  href="mailto:info@adamsinteriors.com"
-                  className="flex items-center gap-3 text-white/50 hover:text-amber-400 text-sm transition-colors duration-200"
-                >
+                <a href="mailto:info@adamsinteriors.com" className="flex items-center gap-3 text-white/50 hover:text-amber-400 text-sm transition-colors duration-200">
                   <Mail className="w-4 h-4 flex-shrink-0" />
                   info@adamsinteriors.com
                 </a>
@@ -170,11 +145,9 @@ export function Footer() {
                   2970 E La Palma Ave, Anaheim, CA 92806
                 </a>
               </div>
-
-              {/* CTA */}
               <div className="mt-6">
                 <button
-                  onClick={() => handleLinkClick('#contact')}
+                  onClick={() => handleSectionClick('#contact')}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white text-sm font-semibold shadow-lg shadow-amber-500/20 transition-all duration-300"
                 >
                   <Phone className="w-4 h-4" />
@@ -188,8 +161,7 @@ export function Footer() {
           <div className="border-t border-white/10 pt-8">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <p className="text-white/30 text-xs sm:text-sm text-center sm:text-left">
-                © {new Date().getFullYear()} Adams Interiors Inc. All rights
-                reserved. Licensed & Insured.
+                © {new Date().getFullYear()} Adams Interiors Inc. All rights reserved. Licensed & Insured.
               </p>
               <div className="flex items-center gap-4 text-white/30 text-xs">
                 <span>Residential</span>

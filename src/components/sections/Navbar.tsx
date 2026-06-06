@@ -4,13 +4,14 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useRouter } from '@/lib/router';
 
 const navLinks = [
-  { label: 'Services', href: '#services' },
-  { label: 'Portfolio', href: '#portfolio' },
-  { label: 'About', href: '#about' },
-  { label: 'Testimonials', href: '#testimonials' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Services', href: '#services', page: 'home' as const },
+  { label: 'Portfolio', href: '#portfolio', page: 'home' as const },
+  { label: 'About', href: '#about', page: 'home' as const },
+  { label: 'Testimonials', href: '#testimonials', page: 'home' as const },
+  { label: 'Contact', href: '#contact', page: 'home' as const },
 ];
 
 export function Navbar() {
@@ -18,11 +19,11 @@ export function Navbar() {
   const [isVisible, setIsVisible] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [lastScrollY, setLastScrollY] = useState(0);
+  const { currentPage, navigate } = useRouter();
 
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-
       if (currentScrollY > 100) {
         setIsScrolled(true);
         setIsVisible(currentScrollY < lastScrollY || currentScrollY < 200);
@@ -30,20 +31,28 @@ export function Navbar() {
         setIsScrolled(false);
         setIsVisible(true);
       }
-
       setLastScrollY(currentScrollY);
     };
-
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [lastScrollY]);
 
   const handleNavClick = (href: string) => {
     setIsMobileMenuOpen(false);
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    if (currentPage !== 'home') {
+      navigate('home');
+      setTimeout(() => {
+        const element = document.querySelector(href);
+        if (element) element.scrollIntoView({ behavior: 'smooth' });
+      }, 400);
+    } else {
+      const element = document.querySelector(href);
+      if (element) element.scrollIntoView({ behavior: 'smooth' });
     }
+  };
+
+  const handleLogoClick = () => {
+    navigate('home');
   };
 
   return (
@@ -53,9 +62,7 @@ export function Navbar() {
         animate={{ y: isVisible ? 0 : -100 }}
         transition={{ duration: 0.3, ease: 'easeInOut' }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled
-            ? 'glass-dark shadow-lg'
-            : 'bg-transparent'
+          isScrolled ? 'glass-dark shadow-lg' : 'bg-transparent'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -67,12 +74,8 @@ export function Navbar() {
               transition={{ duration: 0.5 }}
               className="flex-shrink-0"
             >
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+              <button
+                onClick={handleLogoClick}
                 className="flex items-center gap-2"
               >
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center">
@@ -82,14 +85,12 @@ export function Navbar() {
                   <span className="text-white font-serif font-bold text-lg leading-none">
                     Adams Interiors
                   </span>
-                  <span className="block text-amber-400 text-xs tracking-wider uppercase">
-                    Inc.
-                  </span>
+                  <span className="block text-amber-400 text-xs tracking-wider uppercase">Inc.</span>
                 </div>
                 <span className="sm:hidden text-white font-serif font-bold text-base">
                   Adams Interiors
                 </span>
-              </a>
+              </button>
             </motion.div>
 
             {/* Desktop Nav Links */}
@@ -134,10 +135,7 @@ export function Navbar() {
 
             {/* Mobile Menu Button */}
             <div className="md:hidden flex items-center gap-2">
-              <a
-                href="tel:7146303037"
-                className="p-2 text-white/70 hover:text-amber-400 transition-colors"
-              >
+              <a href="tel:7146303037" className="p-2 text-white/70 hover:text-amber-400 transition-colors">
                 <Phone className="w-5 h-5" />
               </a>
               <button
@@ -145,11 +143,7 @@ export function Navbar() {
                 className="p-2 text-white hover:text-amber-400 transition-colors"
                 aria-label="Toggle menu"
               >
-                {isMobileMenuOpen ? (
-                  <X className="w-6 h-6" />
-                ) : (
-                  <Menu className="w-6 h-6" />
-                )}
+                {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
             </div>
           </div>
@@ -179,9 +173,7 @@ export function Navbar() {
             >
               <div className="flex flex-col h-full">
                 <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
-                  <span className="text-white font-serif font-bold text-lg">
-                    Menu
-                  </span>
+                  <span className="text-white font-serif font-bold text-lg">Menu</span>
                   <button
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="p-2 text-white/60 hover:text-white transition-colors"
