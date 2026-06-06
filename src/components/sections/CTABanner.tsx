@@ -1,9 +1,18 @@
 'use client';
 
 import { motion, useInView } from 'framer-motion';
-import { useRef } from 'react';
+import { useRef, useMemo } from 'react';
 import { Phone, ArrowRight, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+
+const ctaParticles = Array.from({ length: 15 }, (_, i) => ({
+  id: i,
+  x: Math.random() * 100,
+  y: Math.random() * 100,
+  size: Math.random() * 4 + 2,
+  duration: Math.random() * 12 + 8,
+  delay: Math.random() * 5,
+}));
 
 export function CTABanner() {
   const ref = useRef<HTMLDivElement>(null);
@@ -13,8 +22,8 @@ export function CTABanner() {
     <section
       className="relative py-16 sm:py-24 overflow-hidden"
     >
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-r from-amber-700 via-amber-600 to-amber-500" />
+      {/* Animated gradient background */}
+      <div className="absolute inset-0 bg-gradient-shift" />
 
       {/* Background pattern */}
       <div className="absolute inset-0 opacity-10">
@@ -25,6 +34,33 @@ export function CTABanner() {
             backgroundSize: '32px 32px',
           }}
         />
+      </div>
+
+      {/* Floating particles */}
+      <div className="absolute inset-0 pointer-events-none">
+        {ctaParticles.map((particle) => (
+          <motion.div
+            key={particle.id}
+            className="absolute rounded-full bg-white/20"
+            style={{
+              left: `${particle.x}%`,
+              top: `${particle.y}%`,
+              width: particle.size,
+              height: particle.size,
+            }}
+            animate={{
+              y: [0, -20, 0],
+              x: [0, Math.random() * 15 - 7.5, 0],
+              opacity: [0.1, 0.4, 0.1],
+            }}
+            transition={{
+              duration: particle.duration,
+              repeat: Infinity,
+              delay: particle.delay,
+              ease: 'easeInOut',
+            }}
+          />
+        ))}
       </div>
 
       {/* Decorative elements */}
@@ -53,7 +89,7 @@ export function CTABanner() {
             drywall contractor. We&apos;re just a call away.
           </p>
 
-          {/* Phone Number */}
+          {/* Phone Number with pulsing glow */}
           <motion.a
             href="tel:7146303037"
             whileHover={{ scale: 1.02 }}
@@ -63,7 +99,7 @@ export function CTABanner() {
             <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors duration-300">
               <Phone className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
             </div>
-            <span className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-white tracking-wide">
+            <span className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-white tracking-wide pulse-glow-text">
               (714) 630-3037
             </span>
           </motion.a>

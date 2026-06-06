@@ -13,12 +13,17 @@ import { CTABanner } from '@/components/sections/CTABanner';
 import { Contact } from '@/components/sections/Contact';
 import { Footer } from '@/components/sections/Footer';
 import { ServicePage } from '@/components/sections/ServicePage';
+import { ScrollProgress } from '@/components/ScrollProgress';
+import { PageLoader } from '@/components/PageLoader';
+import { SectionDivider } from '@/components/SectionDivider';
 
 function AppContent() {
   const { currentPage, serviceSlug } = useRouter();
 
   return (
     <div className="min-h-screen flex flex-col">
+      <PageLoader />
+      <ScrollProgress />
       <Navbar />
       <AnimatePresence mode="wait">
         {currentPage === 'home' ? (
@@ -31,10 +36,15 @@ function AppContent() {
             className="flex-1"
           >
             <Hero />
+            <SectionDivider variant="wave" fromColor="bg-transparent" toColor="bg-slate-900" />
             <Stats />
+            <SectionDivider variant="diagonal" fromColor="bg-slate-900" toColor="bg-amber-50" />
             <Services />
+            <SectionDivider variant="angled" fromColor="bg-white" toColor="bg-slate-900" />
             <Portfolio />
+            <SectionDivider variant="wave" fromColor="bg-slate-900" toColor="bg-white" />
             <About />
+            <SectionDivider variant="wave" fromColor="bg-white" toColor="bg-amber-50" />
             <Testimonials />
             <CTABanner />
             <Contact />

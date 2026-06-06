@@ -49,6 +49,110 @@ const businessHours = [
   { day: 'Sunday', hours: 'Closed' },
 ];
 
+function FloatingLabelInput({
+  id,
+  label,
+  type = 'text',
+  placeholder,
+  value,
+  onChange,
+  required = false,
+}: {
+  id: string;
+  label: string;
+  type?: string;
+  placeholder: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  required?: boolean;
+}) {
+  const [isFocused, setIsFocused] = useState(false);
+  const isActive = isFocused || value.length > 0;
+
+  return (
+    <div className="relative">
+      <motion.label
+        htmlFor={id}
+        animate={{
+          y: isActive ? -22 : 0,
+          scale: isActive ? 0.85 : 1,
+          color: isFocused ? '#D97706' : '#64748B',
+        }}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+        className="absolute left-3 top-3 origin-left pointer-events-none font-medium z-10 bg-white px-1"
+      >
+        {label} {required && '*'}
+      </motion.label>
+      <Input
+        id={id}
+        type={type}
+        placeholder={isActive ? placeholder : ''}
+        value={value}
+        onChange={onChange}
+        required={required}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        className={`border-slate-200 transition-all duration-300 pt-4 h-12 ${
+          isFocused
+            ? 'border-amber-500 ring-2 ring-amber-500/20 shadow-sm shadow-amber-500/10'
+            : ''
+        }`}
+      />
+    </div>
+  );
+}
+
+function FloatingLabelTextarea({
+  id,
+  label,
+  placeholder,
+  value,
+  onChange,
+  required = false,
+}: {
+  id: string;
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  required?: boolean;
+}) {
+  const [isFocused, setIsFocused] = useState(false);
+  const isActive = isFocused || value.length > 0;
+
+  return (
+    <div className="relative">
+      <motion.label
+        htmlFor={id}
+        animate={{
+          y: isActive ? -22 : 0,
+          scale: isActive ? 0.85 : 1,
+          color: isFocused ? '#D97706' : '#64748B',
+        }}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+        className="absolute left-3 top-3 origin-left pointer-events-none font-medium z-10 bg-white px-1"
+      >
+        {label} {required && '*'}
+      </motion.label>
+      <Textarea
+        id={id}
+        placeholder={isActive ? placeholder : ''}
+        rows={5}
+        value={value}
+        onChange={onChange}
+        required={required}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        className={`border-slate-200 transition-all duration-300 pt-4 resize-none ${
+          isFocused
+            ? 'border-amber-500 ring-2 ring-amber-500/20 shadow-sm shadow-amber-500/10'
+            : ''
+        }`}
+      />
+    </div>
+  );
+}
+
 export function Contact() {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
@@ -63,7 +167,6 @@ export function Contact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate form submission
     setIsSubmitted(true);
     setTimeout(() => {
       setIsSubmitted(false);
@@ -123,78 +226,42 @@ export function Contact() {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label
-                        htmlFor="name"
-                        className="block text-sm font-medium text-slate-700 mb-1.5"
-                      >
-                        Full Name *
-                      </label>
-                      <Input
-                        id="name"
-                        placeholder="John Smith"
-                        value={formState.name}
-                        onChange={(e) =>
-                          setFormState({ ...formState, name: e.target.value })
-                        }
-                        required
-                        className="border-slate-200 focus:border-amber-500 focus:ring-amber-500/20"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="email"
-                        className="block text-sm font-medium text-slate-700 mb-1.5"
-                      >
-                        Email Address *
-                      </label>
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="john@example.com"
-                        value={formState.email}
-                        onChange={(e) =>
-                          setFormState({ ...formState, email: e.target.value })
-                        }
-                        required
-                        className="border-slate-200 focus:border-amber-500 focus:ring-amber-500/20"
-                      />
-                    </div>
+                    <FloatingLabelInput
+                      id="name"
+                      label="Full Name"
+                      placeholder="John Smith"
+                      value={formState.name}
+                      onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                      required
+                    />
+                    <FloatingLabelInput
+                      id="email"
+                      label="Email Address"
+                      type="email"
+                      placeholder="john@example.com"
+                      value={formState.email}
+                      onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                      required
+                    />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <FloatingLabelInput
+                      id="phone"
+                      label="Phone Number"
+                      type="tel"
+                      placeholder="(714) 555-0123"
+                      value={formState.phone}
+                      onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
+                    />
                     <div>
-                      <label
-                        htmlFor="phone"
-                        className="block text-sm font-medium text-slate-700 mb-1.5"
-                      >
-                        Phone Number
-                      </label>
-                      <Input
-                        id="phone"
-                        type="tel"
-                        placeholder="(714) 555-0123"
-                        value={formState.phone}
-                        onChange={(e) =>
-                          setFormState({ ...formState, phone: e.target.value })
-                        }
-                        className="border-slate-200 focus:border-amber-500 focus:ring-amber-500/20"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="service"
-                        className="block text-sm font-medium text-slate-700 mb-1.5"
-                      >
-                        Service Type *
-                      </label>
                       <Select
                         value={formState.service}
                         onValueChange={(value) =>
                           setFormState({ ...formState, service: value })
                         }
                       >
-                        <SelectTrigger className="border-slate-200 focus:border-amber-500 focus:ring-amber-500/20">
+                        <SelectTrigger className="border-slate-200 focus:border-amber-500 focus:ring-amber-500/20 h-12 transition-all duration-300">
                           <SelectValue placeholder="Select a service" />
                         </SelectTrigger>
                         <SelectContent>
@@ -219,25 +286,14 @@ export function Contact() {
                     </div>
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor="message"
-                      className="block text-sm font-medium text-slate-700 mb-1.5"
-                    >
-                      Project Details *
-                    </label>
-                    <Textarea
-                      id="message"
-                      placeholder="Tell us about your project — type of property, scope of work, timeline, etc."
-                      rows={5}
-                      value={formState.message}
-                      onChange={(e) =>
-                        setFormState({ ...formState, message: e.target.value })
-                      }
-                      required
-                      className="border-slate-200 focus:border-amber-500 focus:ring-amber-500/20 resize-none"
-                    />
-                  </div>
+                  <FloatingLabelTextarea
+                    id="message"
+                    label="Project Details"
+                    placeholder="Tell us about your project — type of property, scope of work, timeline, etc."
+                    value={formState.message}
+                    onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                    required
+                  />
 
                   <Button
                     type="submit"
@@ -323,7 +379,7 @@ export function Contact() {
               </div>
             </div>
 
-            {/* Map Placeholder */}
+            {/* Map Placeholder with pulsing dot */}
             <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
               <div className="aspect-[16/9] bg-slate-100 relative">
                 <div
@@ -335,7 +391,18 @@ export function Contact() {
                 />
                 {/* Fallback styled block */}
                 <div className="absolute inset-0 bg-gradient-to-br from-amber-50 to-amber-100 flex items-center justify-center">
-                  <div className="text-center">
+                  <div className="text-center relative">
+                    {/* Pulsing dot */}
+                    <motion.div
+                      className="absolute -top-6 left-1/2 -translate-x-1/2"
+                      animate={{
+                        scale: [1, 1.5, 1],
+                        opacity: [1, 0.5, 1],
+                      }}
+                      transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                    >
+                      <div className="w-4 h-4 rounded-full bg-amber-500 shadow-lg shadow-amber-500/50" />
+                    </motion.div>
                     <MapPin className="w-8 h-8 text-amber-500 mx-auto mb-2" />
                     <p className="text-amber-700 font-semibold text-sm">
                       2970 E La Palma Ave

@@ -155,6 +155,43 @@ html { scroll-behavior: smooth; }
   background-clip: text;
 }
 
+/* Animated gradient text (shifts colors) */
+.gradient-text-animated {
+  background: linear-gradient(270deg, #F59E0B, #D97706, #B45309, #F59E0B);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 4s ease infinite;
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* CTA Banner animated gradient background */
+.bg-gradient-shift {
+  background: linear-gradient(270deg, #92400E, #B45309, #D97706, #F59E0B, #D97706, #B45309, #92400E);
+  background-size: 400% 400%;
+  animation: gradient-shift 8s ease infinite;
+}
+
+/* Pulsing glow on phone number */
+.pulse-glow-text {
+  animation: pulse-glow-text 3s ease-in-out infinite;
+}
+
+@keyframes pulse-glow-text {
+  0%, 100% {
+    text-shadow: 0 0 10px rgba(245, 158, 11, 0.2), 0 0 20px rgba(245, 158, 11, 0.1);
+  }
+  50% {
+    text-shadow: 0 0 20px rgba(245, 158, 11, 0.5), 0 0 40px rgba(245, 158, 11, 0.3), 0 0 60px rgba(245, 158, 11, 0.1);
+  }
+}
+
 /* Glass morphism */
 .glass {
   background: rgba(255, 255, 255, 0.1);

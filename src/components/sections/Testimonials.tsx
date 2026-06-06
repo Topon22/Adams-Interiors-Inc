@@ -31,23 +31,61 @@ const testimonials = [
   },
 ];
 
+function AnimatedStars({ rating, isActive }: { rating: number; isActive: boolean }) {
+  return (
+    <div className="flex items-center justify-center gap-1 mb-6">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <motion.div
+          key={i}
+          initial={{ scale: 0, rotate: -180 }}
+          animate={isActive ? { scale: 1, rotate: 0 } : { scale: 0, rotate: -180 }}
+          transition={{
+            duration: 0.4,
+            delay: i * 0.1,
+            type: 'spring',
+            damping: 12,
+          }}
+        >
+          <Star
+            className={`w-5 h-5 transition-colors duration-300 ${
+              i < rating ? 'text-amber-400 fill-amber-400' : 'text-slate-300'
+            }`}
+          />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
 export function Testimonials() {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
   const [current, setCurrent] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [starsActive, setStarsActive] = useState(false);
 
   // Auto-play
   useEffect(() => {
     if (!isAutoPlaying) return;
     const interval = setInterval(() => {
       setCurrent((prev) => (prev + 1) % testimonials.length);
+      setStarsActive(false);
+      setTimeout(() => setStarsActive(true), 100);
     }, 5000);
     return () => clearInterval(interval);
   }, [isAutoPlaying]);
 
+  // Trigger star animation on initial view
+  useEffect(() => {
+    if (isInView) {
+      setTimeout(() => setStarsActive(true), 300);
+    }
+  }, [isInView]);
+
   const goTo = (index: number) => {
     setCurrent(index);
+    setStarsActive(false);
+    setTimeout(() => setStarsActive(true), 100);
     setIsAutoPlaying(false);
     setTimeout(() => setIsAutoPlaying(true), 10000);
   };
@@ -60,10 +98,23 @@ export function Testimonials() {
       id="testimonials"
       className="relative py-20 sm:py-28 bg-gradient-to-b from-amber-50 to-white overflow-hidden"
     >
-      {/* Decorative quote */}
-      <div className="absolute top-12 left-8 opacity-5">
-        <Quote className="w-32 h-32 text-amber-600" />
-      </div>
+      {/* Large decorative quote marks */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.5 }}
+        animate={isInView ? { opacity: 1, scale: 1 } : {}}
+        transition={{ duration: 1, delay: 0.3 }}
+        className="absolute top-8 left-4 sm:left-8 pointer-events-none"
+      >
+        <Quote className="w-24 h-24 sm:w-40 sm:h-40 text-amber-200/40" />
+      </motion.div>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.5, rotate: 180 }}
+        animate={isInView ? { opacity: 1, scale: 1, rotate: 180 } : {}}
+        transition={{ duration: 1, delay: 0.5 }}
+        className="absolute bottom-8 right-4 sm:right-8 pointer-events-none"
+      >
+        <Quote className="w-24 h-24 sm:w-40 sm:h-40 text-amber-200/40" />
+      </motion.div>
 
       <div ref={ref} className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
@@ -97,21 +148,14 @@ export function Testimonials() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={current}
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -50 }}
-                transition={{ duration: 0.4, ease: 'easeInOut' }}
+                initial={{ opacity: 0, x: 50, scale: 0.98 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: -50, scale: 0.98 }}
+                transition={{ duration: 0.5, ease: [0.25, 0.4, 0.25, 1] }}
                 className="text-center"
               >
-                {/* Stars */}
-                <div className="flex items-center justify-center gap-1 mb-6">
-                  {Array.from({ length: testimonials[current].rating }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className="w-5 h-5 text-amber-400 fill-amber-400"
-                    />
-                  ))}
-                </div>
+                {/* Animated Stars */}
+                <AnimatedStars rating={testimonials[current].rating} isActive={starsActive} />
 
                 {/* Quote */}
                 <blockquote className="text-lg sm:text-xl md:text-2xl text-slate-700 font-light leading-relaxed mb-6 italic">
@@ -120,11 +164,16 @@ export function Testimonials() {
 
                 {/* Author */}
                 <div>
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center mx-auto mb-3">
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 0.4, type: 'spring', damping: 12, delay: 0.2 }}
+                    className="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center mx-auto mb-3"
+                  >
                     <span className="text-white font-serif font-bold text-lg">
                       {testimonials[current].name[0]}
                     </span>
-                  </div>
+                  </motion.div>
                   <div className="font-semibold text-slate-900">
                     {testimonials[current].name}
                   </div>
